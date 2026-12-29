@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>لیست خرید به اکسل</title>
+<meta name="claude:search" content="A Persian tool that turns photos or PDFs of handwritten instalment purchase lists into a styled Excel file. A person adds the pages, Claude reads the handwriting, doubtful rows are highlighted for checking beside the page image, and the corrected table is saved as xlsx. White page with deep blue and crimson. Also: list scanner, handwriting to Excel, form OCR.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Vazirmatn;src:url(vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#eceff4);--soft:light-dark(#5a6270,#a5adba);--line:light-dark(#d5dae2,#323a46);--blue:#0b4f8a;--link:light-dark(#0b4f8a,#8cc4f5);--red:light-dark(#b30f1d,#ff8a92);--warn:light-dark(#fff0d6,#3a2a10);--field:light-dark(#fff,#181d25)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Vazirmatn,Tahoma,sans-serif;overflow-x:clip}
+header{background:var(--blue);color:#fff;padding:24px max(4vw,16px)}
+header>div,main{max-width:1500px;margin:auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.2;margin:0 0 4px}
+header p{margin:0 0 16px;max-width:70ch}
+main{padding:20px max(4vw,16px) 60px}
+#drop{border:2px dashed #ffffffa0;border-radius:10px;padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#drop.over{background:#ffffff26}
+button,.pick{font:inherit;font-weight:600;min-height:44px;padding:8px 18px;border-radius:8px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center}
+.pick{background:#fff;color:#0b4f8a;border-color:#fff}
+.pick:focus-within,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f2a900;outline-offset:1px}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+button.main{background:var(--blue);border-color:var(--blue);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+#msg{margin:0 0 14px;padding:10px 14px;border-radius:8px;background:var(--warn)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:16px}
+.bar label{display:grid;font-size:14px;color:var(--soft);flex:1 1 130px}
+.bar label.wide{flex-basis:260px}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:4px 8px;width:100%}
+#count{font-size:18px;font-weight:600;margin:0 0 12px}#count b{color:var(--red)}
+#work{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+@media(min-width:1000px){#work.img{grid-template-columns:minmax(0,1fr) minmax(280px,27%)}#view{position:sticky;top:10px;align-self:start}}
+#tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+#tabs button{font-size:14px;padding:4px 12px}#tabs button[aria-pressed=true]{background:var(--blue);color:#fff}
+#frame{overflow:auto;max-height:78vh;border:1px solid var(--line);border-radius:8px}
+#frame img{display:block;width:100%}#frame.zoom img{width:220%;max-width:none}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:930px}
+th{background:var(--blue);color:#fff;font-size:14px;padding:8px 6px;text-align:start}
+td{border-bottom:1px solid var(--line);padding:4px;vertical-align:top}
+td input{border-color:transparent;padding:4px 6px}td input:hover{border-color:var(--line)}
+td.n input{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+tr.bad td{background:var(--warn)}
+td.bad input{border:2px solid var(--red)}
+tr.on td:first-child{box-shadow:inset -4px 0 var(--link)}
+.why{font-size:14px;min-width:190px}.why span{display:block;color:var(--red)}.why .ok{color:var(--soft)}
+.why label{display:flex;gap:6px;align-items:center;min-height:36px}.why input{width:20px;min-height:20px;height:20px}
+.del{padding:4px 10px;font-size:14px;font-weight:400}
+#empty{padding:clamp(20px,5vw,50px) 0;max-width:62ch}#empty h2{margin:0 0 8px;font-size:24px}
+#empty li{margin-bottom:6px}
+small{color:var(--soft);font-size:14px}
+@media(min-width:701px){[data-f=code] input,[data-f=total] input,[data-f=monthly] input{min-width:7.6em}[data-f=name] input{min-width:11.5em}[data-f=count] input{width:3.4em}[data-f=date] input,[data-f=job] input{min-width:5.8em}}
+@media(max-width:700px){table{min-width:0}thead{display:none}tr{display:block;padding:10px 0;border-bottom:2px solid var(--line)}td{display:grid;grid-template-columns:7.5em minmax(0,1fr);align-items:center;border:0}td::before{content:attr(data-l);font-size:14px;color:var(--soft)}td input{border-color:var(--line)}}
+</style>
+</head>
+<body>
+<header><div>
+<h1>لیست خرید به اکسل</h1>
+<p>عکس یا PDF لیست‌های دست‌نویس خرید اقساطی را بدهید، ردیف‌های مشکوک را بازبینی کنید و اکسل مرتب بگیرید.</p>
+<div id="drop">
+<label class="pick">انتخاب عکس یا PDF<input id="file" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf"></label>
+<button id="read" disabled>خواندن صفحه‌ها</button><button id="stop" hidden>توقف</button>
+<span id="prog" role="status">فایل‌ها را می‌توانید اینجا هم بکشید و رها کنید.</span>
+</div></div></header>
+<main>
+<p id="msg" role="alert" hidden></p>
+<section id="empty"><h2>هنوز صفحه‌ای اضافه نشده است</h2>
+<ol><li>عکس‌ها یا PDF را انتخاب کنید. PDF چندصفحه‌ای هم پذیرفته می‌شود.</li>
+<li>دکمه «خواندن صفحه‌ها» را بزنید. Claude با حساب خود شما دست‌خط را می‌خواند و بار اول از شما اجازه می‌گیرد.</li>
+<li>ردیف‌های رنگی را با تصویر مقایسه و اصلاح کنید، سپس اکسل را ذخیره کنید.</li></ol>
+<button id="manual">شروع با جدول خالی</button></section>
+<section id="app" hidden>
+<div class="bar">
+<label class="wide">عنوان<input id="m-title"></label><label class="wide">سازمان / اداره<input id="m-org"></label>
+<label>سال<input id="m-year"></label><label>ماه<input id="m-month"></label>
+<label>فونت اکسل<select id="m-font"><option>B Nazanin</option><option>Vazirmatn</option><option>Tahoma</option></select></label>
+<button id="save" class="main">ذخیره اکسل</button></div>
+<p id="count" role="status"></p>
+<div id="work"><div><div class="scroll"><table><thead><tr><th>ردیف</th><th>نتیجه کنترل</th><th>کد پرسنلی</th><th>نام و نام خانوادگی</th><th>مبلغ کل خرید</th><th>اقساط</th><th>قسط ماهانه</th><th>تاریخ خرید</th><th>وضعیت شغلی</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="bar" style="margin-top:12px"><button id="add">افزودن ردیف</button><button id="undo" hidden>برگرداندن تغییر</button><button id="clear">پاک کردن همه</button></p>
+<small>جدول فقط در همین مرورگر نگه داشته می‌شود. تصویر صفحه‌ها پس از بستن یا تازه‌سازی صفحه نمی‌ماند.</small></div>
+<aside id="view" hidden><div id="tabs"></div><div id="frame"><img id="pic" alt="تصویر صفحه انتخاب‌شده"></div>
+<p class="bar" style="margin-top:8px"><button id="zoom" aria-pressed="false">بزرگ‌نمایی</button><button id="again">خواندن دوباره این صفحه</button></p></aside></div>
+</section>
+</main>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body></html>
