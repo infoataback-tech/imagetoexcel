@@ -150,6 +150,11 @@ org, year and month come from the line above the table.`;
     invalid_json: 'پاسخ خواندن کامل نبود. دوباره دکمه خواندن را بزنید.',
     image_rejected: 'این تصویر پذیرفته نشد. عکس دیگری از صفحه بگیرید.',
     refused: 'Claude این صفحه را نخواند. ردیف‌ها را دستی وارد کنید.',
+    need_key: 'برای خواندن خودکار، کلید API خود را بالای صفحه وارد کنید. بدون کلید می‌توانید ردیف‌ها را دستی وارد کنید.',
+    bad_key: 'کلید API درست نیست یا غیرفعال شده است.',
+    no_access: 'این کلید یا محل اتصال شما اجازه استفاده از سرویس را ندارد.',
+    bad_request: 'سرویس درخواست را نپذیرفت. اعتبار حساب API خود را بررسی کنید.',
+    offline: 'اتصال به api.anthropic.com برقرار نشد. اینترنت خود را بررسی کنید.',
     unavailable: 'خواندن خودکار در این نما در دسترس نیست. این صفحه را در claude.ai و با حساب خود باز کنید، یا ردیف‌ها را دستی وارد کنید.',
   };
 
@@ -157,7 +162,10 @@ org, year and month come from the line above the table.`;
     say(''); ctl = new AbortController(); drawView();
     $('prog').textContent = 'در حال آماده‌سازی';
     try {
-      const sample = await window.claude?.use?.('sample');
+      const key = $('key').value.trim();
+      if (!window.claude && !key) throw { code: 'need_key' };
+      if (!window.claude) await lib('anthropic.min.js');
+      const sample = window.claude ? await window.claude.use?.('sample') : apiReader(key);
       const lim = sample && await sample.limits().catch(() => null);
       if (!lim?.images) throw { code: 'unavailable' };
       for (const p of list) {
@@ -226,5 +234,6 @@ org, year and month come from the line above the table.`;
     rows = old.rows; nextPage = old.nextPage || 1;
     for (const k of META) if (old.meta?.[k]) $('m-' + k).value = old.meta[k];
   }
+  $('keybox').hidden = !!window.claude;
   draw();
 }

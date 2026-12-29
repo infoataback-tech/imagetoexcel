@@ -25,6 +25,7 @@ button,.pick{font:inherit;font-weight:600;min-height:44px;padding:8px 18px;borde
 .pick input{position:absolute;opacity:0;width:1px;height:1px}
 button.main{background:var(--blue);border-color:var(--blue);color:#fff}
 button:disabled{opacity:.5;cursor:default}
+#keybox{margin-top:14px;display:grid;gap:4px;max-width:70ch}#keybox small{color:#fff}
 #msg{margin:0 0 14px;padding:10px 14px;border-radius:8px;background:var(--warn)}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:16px}
 .bar label{display:grid;font-size:14px;color:var(--soft);flex:1 1 130px}
@@ -64,12 +65,16 @@ small{color:var(--soft);font-size:14px}
 <label class="pick">انتخاب عکس یا PDF<input id="file" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf"></label>
 <button id="read" disabled>خواندن صفحه‌ها</button><button id="stop" hidden>توقف</button>
 <span id="prog" role="status">فایل‌ها را می‌توانید اینجا هم بکشید و رها کنید.</span>
-</div></div></header>
+</div>
+<div id="keybox" hidden><label for="key">کلید API شما از Anthropic (فقط برای خواندن خودکار)</label>
+<input id="key" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="sk-ant-...">
+<small>عکس‌ها هنگام خواندن به Anthropic فرستاده می‌شوند و هزینه از حساب همین کلید کم می‌شود. کلید ذخیره نمی‌شود و با بستن صفحه پاک می‌شود. بدون کلید می‌توانید ردیف‌ها را دستی وارد کنید.</small></div>
+</div></header>
 <main>
 <p id="msg" role="alert" hidden></p>
 <section id="empty"><h2>هنوز صفحه‌ای اضافه نشده است</h2>
 <ol><li>عکس‌ها یا PDF را انتخاب کنید. PDF چندصفحه‌ای هم پذیرفته می‌شود.</li>
-<li>دکمه «خواندن صفحه‌ها» را بزنید. Claude با حساب خود شما دست‌خط را می‌خواند و بار اول از شما اجازه می‌گیرد.</li>
+<li>دکمه «خواندن صفحه‌ها» را بزنید. Claude دست‌خط را می‌خواند.</li>
 <li>ردیف‌های رنگی را با تصویر مقایسه و اصلاح کنید، سپس اکسل را ذخیره کنید.</li></ol>
 <button id="manual">شروع با جدول خالی</button></section>
 <section id="app" hidden>
@@ -87,5 +92,6 @@ small{color:var(--soft);font-size:14px}
 </section>
 </main>
 <script src="core.js"></script>
+<script src="reader.js"></script>
 <script src="app.js"></script>
 </body></html>
