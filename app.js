@@ -342,7 +342,7 @@ org, year and month come from the line above the table.`;
       await lib('exceljs.min.js');
       const m = list.meta, data = new Blob([await Core.workbook(ExcelJS, m, list.rows)]);
       const name = ['لیست خرید اقساطی', m.month, m.year].filter(Boolean).join(' ').replace(/[\\/:*?"<>|]/g, '-') + '.xlsx';
-      if (host) { const saved = await ask('excel', { name, b64: await b64(data) }); if (saved) toast(`«${saved}» ذخیره شد.`, true); return; }
+      if (host) { const saved = await ask('excel', { name, b64: await b64(data) }); if (saved) toast(`ذخیره شد: ${saved}`, true); return; }
       if (dl) await dl.save({ filename: name, data });
       else { // دانلود معمولی مرورگر
         const a = el('a', { href: URL.createObjectURL(data), download: name });

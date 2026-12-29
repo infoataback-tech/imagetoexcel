@@ -71,11 +71,13 @@ th,td{padding:9px 12px;text-align:start;border-bottom:1px solid var(--line)}th{f
 #work{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
 #view{position:sticky;top:0}#tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}#tabs [aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
 #frame{overflow:auto;height:calc(100dvh - 375px);min-height:240px;border-radius:12px;background:var(--soft)}#frame img{display:block;width:100%}#frame.zoom img{width:240%;max-width:none}
-@media(min-width:1000px){#work.img{grid-template-columns:minmax(0,1fr) minmax(300px,32%)}}
-.grid{display:block;min-width:790px}.grid thead,.grid tbody{display:block}
-.grid tr{display:grid;grid-template-columns:40px 1.15fr 1.75fr 1.2fr .5fr 1.15fr .9fr .9fr 42px;border-bottom:1px solid var(--line)}.grid th,.grid td{border:0}.grid th{padding:6px 12px}
+@media(min-width:1360px){#work.img{grid-template-columns:minmax(0,1fr) minmax(300px,32%)}}
+@media(max-width:1359px){#view{order:-1;margin:0;position:static}#frame{height:34dvh;min-height:180px}}
+@media(max-width:1359px) and (min-height:900px){#view{position:sticky;z-index:1;box-shadow:0 8px 20px #0b3f4b26}}
+.grid{display:block;min-width:600px}.grid thead,.grid tbody{display:block}
+.grid tr{display:grid;grid-template-columns:40px 1.2fr 1.5fr 1.25fr .5fr 1.15fr 1fr .95fr 42px;border-bottom:1px solid var(--line)}.grid th,.grid td{border:0}.grid th{padding:6px;overflow:hidden;text-overflow:ellipsis}
 #rows td{grid-row:1;padding:5px 4px}#rows td:first-child{padding:13px 8px 0;color:var(--ok);font-weight:700}#rows tr.bad td:first-child{color:var(--bad)}
-#rows input:not([type]){width:100%;min-height:42px;padding:4px 8px;border:1px solid var(--line);border-radius:9px;background:var(--paper)}#rows input:not([type]):hover{border-color:var(--edge)}
+#rows input:not([type]){width:100%;min-height:42px;padding:4px 6px;border:1px solid var(--line);border-radius:9px;background:var(--paper)}#rows input:not([type]):hover{border-color:var(--edge)}
 #rows .n input{text-align:right;font-variant-numeric:tabular-nums}
 #rows tr{animation:pg .3s var(--ease)}#rows tr.bad{background:#fffaf0}#rows tr.on td:first-child{box-shadow:inset -4px 0 0 var(--accent)}
 #rows td.bad input{border-color:#d79a2b;background:var(--warnb)}
@@ -83,10 +85,11 @@ th,td{padding:9px 12px;text-align:start;border-bottom:1px solid var(--line)}th{f
 .del{width:36px;height:42px;border:0;border-radius:9px;background:none;color:var(--ink2);display:grid;place-items:center}.del:hover{background:var(--badb);color:var(--bad)}
 /* پیام و پنجره */
 dialog{width:min(460px,calc(100vw - 24px));padding:22px;border:0;border-radius:22px;color:var(--ink);box-shadow:0 24px 80px #0006}dialog[open]{animation:pop .3s var(--ease)}dialog::backdrop{background:#04151c99}@keyframes pop{from{opacity:0;translate:0 26px}}dialog p{margin:8px 0 18px}
-#toast{position:fixed;inset:auto 0 24px;width:fit-content;margin-inline:auto;z-index:9;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 48px);padding:10px 18px;border-radius:12px;background:var(--deep);color:#fff;opacity:0;translate:0 16px;visibility:hidden;transition:.25s}#toast.on{opacity:1;translate:0;visibility:visible}#toast button{border:0;background:none;color:var(--accent);font-weight:700;min-height:36px}
-@media(max-width:900px){.meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#toast{position:fixed;inset:8px 0 auto;width:fit-content;margin-inline:auto;z-index:9;display:flex;align-items:center;gap:12px;max-width:min(620px,100vw - 460px);line-height:1.4;padding:7px 18px;border-radius:12px;background:var(--deep);color:#fff;opacity:0;translate:0 -16px;visibility:hidden;transition:.25s}#toast.on{opacity:1;translate:0;visibility:visible}#toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#toast button{flex:none;white-space:nowrap;border:0;background:none;color:var(--accent);font-weight:700;min-height:36px}
+@media(max-width:1000px){.meta{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:701px) and (max-width:1000px){.grid th{font-size:12px;padding-inline:3px}.grid th:first-child{font-size:0}.shell{grid-template-columns:56px minmax(0,1fr)}.rail{padding:12px 4px}.rail button{width:48px;min-height:52px;font-size:0;gap:0}.mark{width:44px;height:44px}.mark svg{width:28px}main{padding-inline:10px}.card{padding-inline:10px}.grid tr{grid-template-columns:26px 1.2fr 1.5fr 1.25fr .5fr 1.15fr 1fr .95fr 32px}#rows td{padding-inline:3px}#rows td:first-child{padding-inline:4px 0}#rows input:not([type]){font-size:14px;padding-inline:4px}.del{width:30px}}
 @media(max-width:700px){.shell{grid:"top" 60px "main" minmax(0,1fr) "side" 72px/minmax(0,1fr)}.rail{flex-direction:row;justify-content:space-around;padding:2px 8px}.mark{display:none}.rail button{min-height:64px}.rail .ic{height:34px;width:34px}.top,main{border-radius:0}.top{padding:0 12px}.top b{display:none}main{padding:8px 12px 24px}.hero{padding:18px 16px 0}.kp{grid-template-columns:1fr 1fr}.kp b{font-size:18px}
-.grid{min-width:0}.grid thead{display:none}#rows tr{display:block;padding:10px 0;border-bottom:2px solid var(--line)}#rows td,#rows td:first-child,#rows .why{display:grid;grid-template-columns:7.5em minmax(0,1fr);align-items:center;border:0;padding:3px 0;width:auto}#rows td::before{content:attr(data-l);font-size:14px;color:var(--ink2)}#lists .opt{display:none}#lists td,#lists th{padding:8px 4px}#toast{bottom:84px}}
+.grid{min-width:0}.grid thead{display:none}#rows tr{display:block;padding:10px 0;border-bottom:2px solid var(--line)}#rows td,#rows td:first-child,#rows .why{display:grid;grid-template-columns:7.5em minmax(0,1fr);align-items:center;border:0;padding:3px 0;width:auto}#rows td::before{content:attr(data-l);font-size:14px;color:var(--ink2)}#lists .opt{display:none}#lists td,#lists th{padding:8px 4px}#toast{inset:auto 12px 84px;max-width:none}.meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -102,9 +105,9 @@ dialog{width:min(460px,calc(100vw - 24px));padding:22px;border:0;border-radius:2
 <div class="shell" id="shell">
 <nav class="rail" aria-label="منوی برنامه">
 <div class="mark" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="10" y="5" width="28" height="38" rx="4" fill="#0b3f4b"/><path d="M16 16h16M16 23h16M16 30h9" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="35" cy="37" r="9" fill="#f0a03c" stroke="#fff" stroke-width="2"/><path d="M31 37l3 3 5-6" fill="none" stroke="#06222d" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-<button id="go-home"><span class="ic"><svg class="i"><use href="#i-home"/></svg></span>لیست‌ها</button>
-<button id="go-list"><span class="ic"><svg class="i"><use href="#i-edit"/></svg></span>لیست باز</button>
-<button id="go-new"><span class="ic"><svg class="i"><use href="#i-plus"/></svg></span>لیست جدید</button>
+<button id="go-home" title="لیست‌ها"><span class="ic"><svg class="i"><use href="#i-home"/></svg></span>لیست‌ها</button>
+<button id="go-list" title="لیست باز"><span class="ic"><svg class="i"><use href="#i-edit"/></svg></span>لیست باز</button>
+<button id="go-new" title="لیست جدید"><span class="ic"><svg class="i"><use href="#i-plus"/></svg></span>لیست جدید</button>
 </nav>
 <header class="top"><b>لیست خرید به اکسل</b><span id="prog" role="status"></span>
 <button class="btn" id="stop" hidden>توقف</button><button class="btn pri" id="read" hidden>خواندن صفحه‌ها</button>
