@@ -6,6 +6,7 @@
 
 ## اجرا
 
+- **برنامه ویندوز:** پوشه `windows`. یک `ListToExcel.exe` با پنجره خودش؛ لیست‌ها و تصویر صفحه‌ها در یک فایل `ListToExcel.db` کنار همان exe می‌ماند. به اینترنت وصل نمی‌شود و ردیف‌ها دستی وارد می‌شوند. ویندوز ۱۰ یا ۱۱ و WebView2 Runtime لازم دارد که روی ویندوز ۱۱ از پیش هست.
 - **در claude.ai (کامل):** فایل‌ها به صورت Artifact با قابلیت‌های `sample` (با `images: true`) و `downloads` منتشر می‌شوند. دست‌خط را Claude با حساب خود کاربر می‌خواند.
 - **بیرون از claude.ai:** در GitHub Pages یا هر میزبان فایل ثابت کار می‌کند. در کامپیوتر خودتان `python3 -m http.server` را اجرا کنید و `http://localhost:8000` را باز کنید. ردیف‌ها از روی تصویر دستی وارد می‌شوند و دکمه خواندن خودکار نمایش داده نمی‌شود. فایل‌ها از مرورگر خارج نمی‌شوند.
 
@@ -23,7 +24,10 @@
 - `app.js`: ورودی، خواندن و بازبینی
 - `core.js`: کنترل ردیف‌ها و ساخت اکسل
 - `test.js`: آزمون (`node test.js`)
-- کتابخانه‌ها: ExcelJS 4.4.0، pdf.js 3.11.174، فونت Vazirmatn 33.0.3
+- `windows/`: پنجره ویندوز (`Program.cs`) و دیتابیس SQLite (`Store.cs`). همین صفحه داخل exe قرار می‌گیرد.
+  - ساخت: `dotnet publish windows/ListToExcel.csproj -c Release -o out` (با ‎.NET SDK 10، روی ویندوز یا لینوکس)
+  - آزمون دیتابیس: `dotnet build windows/check && node windows/check/test.js`
+- کتابخانه‌ها: ExcelJS 4.4.0، pdf.js 3.11.174، فونت Vazirmatn FD 33.0.3، ‏Microsoft.Data.Sqlite و WebView2
 
 عکس لیست‌ها و اکسل‌های واقعی را در مخزن نگذارید؛ نام و کد پرسنلی افراد در آن‌هاست.
 

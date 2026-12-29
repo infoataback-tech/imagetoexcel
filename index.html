@@ -3,89 +3,139 @@
 <head>
 <meta charset="utf-8">
 <title>لیست خرید به اکسل</title>
-<meta name="claude:search" content="A Persian tool that turns photos or PDFs of handwritten instalment purchase lists into a styled Excel file. A person adds the pages, Claude reads the handwriting, doubtful rows are highlighted for checking beside the page image, and the corrected table is saved as xlsx. White page with deep blue and crimson. Also: list scanner, handwriting to Excel, form OCR.">
+<meta name="claude:search" content="A Persian tool that turns photos or PDFs of handwritten instalment purchase lists into a styled Excel file. A person adds the pages, the rows are entered or read beside the page image, doubtful rows are highlighted, lists are kept, and the table is saved as xlsx. Deep teal with amber. Also: list scanner, handwriting to Excel, form OCR.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-@font-face{font-family:Vazirmatn;src:url(vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#eceff4);--soft:light-dark(#5a6270,#a5adba);--line:light-dark(#d5dae2,#323a46);--blue:#0b4f8a;--link:light-dark(#0b4f8a,#8cc4f5);--red:light-dark(#b30f1d,#ff8a92);--warn:light-dark(#fff0d6,#3a2a10);--field:light-dark(#fff,#181d25)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+@font-face{font-family:Vazirmatn;src:url(Vazirmatn-FD-Regular.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Vazirmatn;src:url(Vazirmatn-FD-Bold.woff2) format("woff2");font-weight:700}
+:root{color-scheme:light;--deep:#06222d;--teal:#0b3f4b;--teal2:#17595f;--mint:#7fd6cb;--accent:#f0a03c;--ink:#16242a;--ink2:#56666d;--line:#dbe1e3;--edge:#8b9aa0;--page:#ecf2f2;--paper:#fff;--soft:#f5f8f8;--tint:#ddf1ee;--ok:#1c6b45;--okb:#e2f3ea;--warn:#7d5000;--warnb:#fdf0d2;--bad:#b3261e;--badb:#fdeae8;--ease:cubic-bezier(.3,0,.1,1)}
+*,::before,::after{box-sizing:border-box;min-width:0}
+*{scrollbar-width:thin;scrollbar-color:#9fb4b8 transparent}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Vazirmatn,Tahoma,sans-serif;overflow-x:clip}
-header{background:var(--blue);color:#fff;padding:24px max(4vw,16px)}
-header>div,main{max-width:1500px;margin:auto}
-h1{font-size:clamp(28px,4vw,40px);line-height:1.2;margin:0 0 4px}
-header p{margin:0 0 16px;max-width:70ch}
-main{padding:20px max(4vw,16px) 60px}
-#drop{border:2px dashed #ffffffa0;border-radius:10px;padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-#drop.over{background:#ffffff26}
-button,.pick{font:inherit;font-weight:600;min-height:44px;padding:8px 18px;border-radius:8px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center}
-.pick{background:#fff;color:#0b4f8a;border-color:#fff}
-.pick:focus-within,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f2a900;outline-offset:1px}
-.pick input{position:absolute;opacity:0;width:1px;height:1px}
-button.main{background:var(--blue);border-color:var(--blue);color:#fff}
-button:disabled{opacity:.5;cursor:default}
-#msg{margin:0 0 14px;padding:10px 14px;border-radius:8px;background:var(--warn)}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:16px}
-.bar label{display:grid;font-size:14px;color:var(--soft);flex:1 1 130px}
-.bar label.wide{flex-basis:260px}
-input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:4px 8px;width:100%}
-#count{font-size:18px;font-weight:600;margin:0 0 12px}#count b{color:var(--red)}
-#work{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
-@media(min-width:1000px){#work.img{grid-template-columns:minmax(0,1fr) minmax(280px,27%)}#view{position:sticky;top:10px;align-self:start}}
-#tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
-#tabs button{font-size:14px;padding:4px 12px}#tabs button[aria-pressed=true]{background:var(--blue);color:#fff}
-#frame{overflow:auto;max-height:78vh;border:1px solid var(--line);border-radius:8px}
-#frame img{display:block;width:100%}#frame.zoom img{width:220%;max-width:none}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:930px}
-th{background:var(--blue);color:#fff;font-size:14px;padding:8px 6px;text-align:start}
-td{border-bottom:1px solid var(--line);padding:4px;vertical-align:top}
-td input{border-color:transparent;padding:4px 6px}td input:hover{border-color:var(--line)}
-td.n input{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
-tr.bad td{background:var(--warn)}
-td.bad input{border:2px solid var(--red)}
-tr.on td:first-child{box-shadow:inset -4px 0 var(--link)}
-.why{font-size:14px;min-width:190px}.why span{display:block;color:var(--red)}.why .ok{color:var(--soft)}
-.why label{display:flex;gap:6px;align-items:center;min-height:36px}.why input{width:20px;min-height:20px;height:20px}
-.del{padding:4px 10px;font-size:14px;font-weight:400}
-#empty{padding:clamp(20px,5vw,50px) 0;max-width:62ch}#empty h2{margin:0 0 8px;font-size:24px}
-#empty li{margin-bottom:6px}
-small{color:var(--soft);font-size:14px}
-@media(min-width:701px){[data-f=code] input,[data-f=total] input,[data-f=monthly] input{min-width:7.6em}[data-f=name] input{min-width:11.5em}[data-f=count] input{width:3.4em}[data-f=date] input,[data-f=job] input{min-width:5.8em}}
-@media(max-width:700px){table{min-width:0}thead{display:none}tr{display:block;padding:10px 0;border-bottom:2px solid var(--line)}td{display:grid;grid-template-columns:7.5em minmax(0,1fr);align-items:center;border:0}td::before{content:attr(data-l);font-size:14px;color:var(--soft)}td input{border-color:var(--line)}}
+html,body{height:100%;margin:0}
+body{font:400 15px/1.7 Vazirmatn,Tahoma,sans-serif;color:var(--ink);background:var(--deep);overflow:hidden}
+h1,h2,p,ol{margin:0;padding:0}h1{font-size:26px;line-height:1.4}h2{font-size:18px;line-height:1.5}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--teal2);outline-offset:2px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+small{color:var(--ink2);font-size:13px}
+/* قاب برنامه */
+.shell{display:grid;height:100dvh;grid:"side top" 68px "side main" minmax(0,1fr)/96px minmax(0,1fr);background:linear-gradient(200deg,var(--teal2),var(--teal) 45%,var(--deep))}
+.rail{grid-area:side;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;color:#d3e2e4}
+.rail :focus-visible{outline-color:#fff}
+.mark{width:60px;height:60px;margin-bottom:16px;border-radius:50%;background:#fff;display:grid;place-items:center}.mark svg{width:38px;height:38px}
+.rail button{position:relative;width:80px;min-height:70px;display:grid;justify-items:center;align-content:center;gap:4px;border:0;border-radius:18px;background:none;font-size:13px;line-height:17px}
+.rail .ic{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;transition:background .3s,color .2s,scale .3s cubic-bezier(.4,1.6,.5,1)}
+.rail button:hover:not(:disabled){color:#fff}.rail button:hover:not(:disabled) .ic{scale:1.1}
+.rail [aria-current]{color:#fff;font-weight:700}.rail [aria-current] .ic{background:var(--mint);color:var(--deep)}
+.top{grid-area:top;display:flex;align-items:center;gap:10px;padding:0 20px;background:var(--page);border-start-start-radius:28px}
+.top b{font-size:17px;white-space:nowrap}#prog{flex:1;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{grid-area:main;overflow:auto;padding:8px 22px 40px;background:var(--page);border-end-start-radius:28px;outline:0}
+main>*{max-width:1560px;margin-inline:auto}
+.pg{animation:pg .4s var(--ease)}@keyframes pg{from{opacity:0;translate:-22px 0}}
+.over main{box-shadow:inset 0 0 0 4px var(--accent)}
+/* اجزا */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:6px 16px;border:1px solid var(--edge);border-radius:12px;background:var(--paper);white-space:nowrap;transition:background .2s,scale .1s}
+.btn:active{scale:.97}.btn:hover:not(:disabled){background:var(--soft)}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}.btn.pri:hover:not(:disabled){background:var(--teal2)}
+.btn.accent{background:var(--accent);border-color:var(--accent);color:#211a1e;font-weight:700}.btn.accent:hover:not(:disabled){background:#ffb65c}
+.btn.danger{color:var(--bad)}.btn.sm{min-height:36px;padding:2px 12px;font-size:14px}
+.btn.glass{background:#ffffff1f;border-color:#ffffff66;color:#fff}.btn.glass:hover:not(:disabled){background:#ffffff33}
+.pick{position:relative;cursor:pointer}.pick:focus-within{outline:2px solid var(--teal2);outline-offset:2px}.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card{background:var(--paper);border-radius:18px;padding:16px 18px;margin-bottom:16px}
+.in{width:100%;min-height:44px;padding:6px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--paper);font-size:16px}
+#msg{margin-bottom:14px;padding:10px 16px;border-radius:14px;background:var(--warnb);color:var(--warn)}
+.tag{display:inline-block;padding:0 9px;border-radius:7px;font-size:13px;line-height:24px;white-space:nowrap;background:var(--okb);color:var(--ok)}.tag.warn{background:var(--warnb);color:var(--warn)}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:9px 12px;text-align:start;border-bottom:1px solid var(--line)}th{font-size:13px;font-weight:400;color:var(--ink2);white-space:nowrap}tbody tr:last-child td{border-bottom:0}
+/* خانه */
+.hero{position:relative;overflow:hidden;border-radius:26px;background:radial-gradient(90% 140% at 15% -10%,#23807f,var(--teal) 65%);color:#fff;padding:22px 26px 0;margin-bottom:16px}
+.hero header{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}.hero h1{font-size:clamp(26px,3.2vw,40px)}.hero p{color:#ffffffd9;max-width:60ch}
+.line{position:relative;display:flex;gap:22px;overflow:auto hidden;scrollbar-width:none;margin-top:14px;padding:12px 10px 26px}
+.line::before{content:"";position:absolute;inset:18px 0 auto;height:3px;border-radius:2px;background:#ffffff70}
+.sheet{position:relative;flex:0 0 148px;height:176px;margin-top:8px;padding:22px 14px 10px;border:0;border-radius:6px;background:#fff;color:var(--ink);text-align:start;display:flex;flex-direction:column;box-shadow:0 10px 22px #0003;transform-origin:50% 0;animation:sway 2s var(--ease) backwards;animation-delay:calc(var(--n)*70ms)}
+.sheet::before{content:"";position:absolute;top:-10px;left:50%;width:16px;height:26px;margin-left:-8px;border-radius:4px;background:var(--accent);box-shadow:inset 0 -9px 0 #0002}
+.sheet:hover,.sheet:focus-visible{animation:swing 1.2s ease-in-out}.sheet:focus-visible{outline-color:#fff}
+.sheet b{line-height:1.45;max-height:2.9em;overflow:hidden}.sheet i{height:5px;border-radius:3px;background:var(--line);margin-top:8px}.sheet i:nth-of-type(2){width:72%}.sheet i.w{background:var(--accent)}.sheet small{margin-top:auto}
+.sheet.new{background:none;border:2px dashed #ffffff90;color:#fff;align-items:center;justify-content:center;gap:8px;box-shadow:none}.sheet.new::before{display:none}
+@keyframes sway{0%{rotate:14deg;opacity:0}25%{opacity:1;rotate:-7deg}50%{rotate:3.5deg}75%{rotate:-1.5deg}}@keyframes swing{20%{rotate:6deg}45%{rotate:-4deg}70%{rotate:2deg}}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));background:var(--paper);border-radius:18px;margin-bottom:16px;overflow:hidden}.kp>*{padding:14px 20px;box-shadow:-1px 0 0 var(--line)}.kp b{display:block;font-size:22px;line-height:1.5}.kp span{color:var(--ink2);font-size:14px}
+.lh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:8px}.lh .in{flex:0 1 340px;border-radius:22px}
+#lists td:first-child button{border:0;background:none;padding:4px 0;color:var(--teal);font-weight:700;text-align:start}#lists tr:hover{background:var(--tint)}#lists td:last-child{text-align:end}
+.none{padding:26px 10px;text-align:center;color:var(--ink2)}
+/* لیست باز */
+.meta{display:grid;grid-template-columns:2fr 2fr 1fr 1fr 1.2fr auto;gap:12px;align-items:end}.meta label{display:grid;gap:3px;font-size:14px}
+#count{font-size:16px;flex:1}#count b{color:var(--bad)}#count strong{white-space:nowrap}
+#work{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+#view{position:sticky;top:0}#tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}#tabs [aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+#frame{overflow:auto;height:calc(100dvh - 375px);min-height:240px;border-radius:12px;background:var(--soft)}#frame img{display:block;width:100%}#frame.zoom img{width:240%;max-width:none}
+@media(min-width:1360px){#work.img{grid-template-columns:minmax(0,1fr) minmax(300px,32%)}}
+@media(max-width:1359px){#view{order:-1;margin:0;position:static}#frame{height:34dvh;min-height:180px}}
+@media(max-width:1359px) and (min-height:900px){#view{position:sticky;z-index:1;box-shadow:0 8px 20px #0b3f4b26}}
+.grid{display:block;min-width:600px}.grid thead,.grid tbody{display:block}
+.grid tr{display:grid;grid-template-columns:40px 1.2fr 1.5fr 1.25fr .5fr 1.15fr 1fr .95fr 42px;border-bottom:1px solid var(--line)}.grid th,.grid td{border:0}.grid th{padding:6px;overflow:hidden;text-overflow:ellipsis}
+#rows td{grid-row:1;padding:5px 4px}#rows td:first-child{padding:13px 8px 0;color:var(--ok);font-weight:700}#rows tr.bad td:first-child{color:var(--bad)}
+#rows input:not([type]){width:100%;min-height:42px;padding:4px 6px;border:1px solid var(--line);border-radius:9px;background:var(--paper)}#rows input:not([type]):hover{border-color:var(--edge)}
+#rows .n input{text-align:right;font-variant-numeric:tabular-nums}
+#rows tr{animation:pg .3s var(--ease)}#rows tr.bad{background:#fffaf0}#rows tr.on td:first-child{box-shadow:inset -4px 0 0 var(--accent)}
+#rows td.bad input{border-color:#d79a2b;background:var(--warnb)}
+#rows .why{grid-row:2;grid-column:2/-1;padding:0 4px 6px}.why>div{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center}.why .res{display:flex;flex-wrap:wrap;gap:4px}.why .tag{white-space:normal}.why label{display:flex;gap:6px;align-items:center;min-height:34px;cursor:pointer;font-size:14px}.why input{width:18px;height:18px;margin:0;accent-color:var(--teal)}
+.del{width:36px;height:42px;border:0;border-radius:9px;background:none;color:var(--ink2);display:grid;place-items:center}.del:hover{background:var(--badb);color:var(--bad)}
+/* پیام و پنجره */
+dialog{width:min(460px,calc(100vw - 24px));padding:22px;border:0;border-radius:22px;color:var(--ink);box-shadow:0 24px 80px #0006}dialog[open]{animation:pop .3s var(--ease)}dialog::backdrop{background:#04151c99}@keyframes pop{from{opacity:0;translate:0 26px}}dialog p{margin:8px 0 18px}
+#toast{position:fixed;inset:8px 0 auto;width:fit-content;margin-inline:auto;z-index:9;display:flex;align-items:center;gap:12px;max-width:min(620px,100vw - 460px);line-height:1.4;padding:7px 18px;border-radius:12px;background:var(--deep);color:#fff;opacity:0;translate:0 -16px;visibility:hidden;transition:.25s}#toast.on{opacity:1;translate:0;visibility:visible}#toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#toast button{flex:none;white-space:nowrap;border:0;background:none;color:var(--accent);font-weight:700;min-height:36px}
+@media(max-width:1000px){.meta{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:701px) and (max-width:1000px){.grid th{font-size:12px;padding-inline:3px}.grid th:first-child{font-size:0}.shell{grid-template-columns:56px minmax(0,1fr)}.rail{padding:12px 4px}.rail button{width:48px;min-height:52px;font-size:0;gap:0}.mark{width:44px;height:44px}.mark svg{width:28px}main{padding-inline:10px}.card{padding-inline:10px}.grid tr{grid-template-columns:26px 1.2fr 1.5fr 1.25fr .5fr 1.15fr 1fr .95fr 32px}#rows td{padding-inline:3px}#rows td:first-child{padding-inline:4px 0}#rows input:not([type]){font-size:14px;padding-inline:4px}.del{width:30px}}
+@media(max-width:700px){.shell{grid:"top" 60px "main" minmax(0,1fr) "side" 72px/minmax(0,1fr)}.rail{flex-direction:row;justify-content:space-around;padding:2px 8px}.mark{display:none}.rail button{min-height:64px}.rail .ic{height:34px;width:34px}.top,main{border-radius:0}.top{padding:0 12px}.top b{display:none}main{padding:8px 12px 24px}.hero{padding:18px 16px 0}.kp{grid-template-columns:1fr 1fr}.kp b{font-size:18px}
+.grid{min-width:0}.grid thead{display:none}#rows tr{display:block;padding:10px 0;border-bottom:2px solid var(--line)}#rows td,#rows td:first-child,#rows .why{display:grid;grid-template-columns:7.5em minmax(0,1fr);align-items:center;border:0;padding:3px 0;width:auto}#rows td::before{content:attr(data-l);font-size:14px;color:var(--ink2)}#lists .opt{display:none}#lists td,#lists th{padding:8px 4px}#toast{inset:auto 12px 84px;max-width:none}.meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header><div>
-<h1>لیست خرید به اکسل</h1>
-<p>عکس یا PDF لیست‌های دست‌نویس خرید اقساطی را بدهید، ردیف‌های مشکوک را بازبینی کنید و اکسل مرتب بگیرید.</p>
-<div id="drop">
-<label class="pick">انتخاب عکس یا PDF<input id="file" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf"></label>
-<button id="read" disabled>خواندن صفحه‌ها</button><button id="stop" hidden>توقف</button>
-<span id="prog" role="status">فایل‌ها را می‌توانید اینجا هم بکشید و رها کنید.</span>
-</div></div></header>
-<main>
+<svg hidden><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-img" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.500 9h.01"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-del" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5"/></symbol>
+</defs></svg>
+<div class="shell" id="shell">
+<nav class="rail" aria-label="منوی برنامه">
+<div class="mark" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="10" y="5" width="28" height="38" rx="4" fill="#0b3f4b"/><path d="M16 16h16M16 23h16M16 30h9" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="35" cy="37" r="9" fill="#f0a03c" stroke="#fff" stroke-width="2"/><path d="M31 37l3 3 5-6" fill="none" stroke="#06222d" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<button id="go-home" title="لیست‌ها"><span class="ic"><svg class="i"><use href="#i-home"/></svg></span>لیست‌ها</button>
+<button id="go-list" title="لیست باز"><span class="ic"><svg class="i"><use href="#i-edit"/></svg></span>لیست باز</button>
+<button id="go-new" title="لیست جدید"><span class="ic"><svg class="i"><use href="#i-plus"/></svg></span>لیست جدید</button>
+</nav>
+<header class="top"><b>لیست خرید به اکسل</b><span id="prog" role="status"></span>
+<button class="btn" id="stop" hidden>توقف</button><button class="btn pri" id="read" hidden>خواندن صفحه‌ها</button>
+<label class="btn accent pick"><svg class="i"><use href="#i-img"/></svg>افزودن عکس یا PDF<input id="file" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf"></label></header>
+<main id="main" tabindex="-1">
 <p id="msg" role="alert" hidden></p>
-<section id="empty"><h2>هنوز صفحه‌ای اضافه نشده است</h2>
-<ol><li>عکس‌ها یا PDF را انتخاب کنید. PDF چندصفحه‌ای هم پذیرفته می‌شود.</li>
-<li id="how">دکمه «خواندن صفحه‌ها» را بزنید. Claude با حساب خود شما دست‌خط را می‌خواند و بار اول از شما اجازه می‌گیرد.</li>
-<li>ردیف‌های رنگی را با تصویر مقایسه و اصلاح کنید، سپس اکسل را ذخیره کنید.</li></ol>
-<button id="manual">شروع با جدول خالی</button></section>
-<section id="app" hidden>
-<div class="bar">
-<label class="wide">عنوان<input id="m-title"></label><label class="wide">سازمان / اداره<input id="m-org"></label>
-<label>سال<input id="m-year"></label><label>ماه<input id="m-month"></label>
-<label>فونت اکسل<select id="m-font"><option>B Nazanin</option><option>Vazirmatn</option><option>Tahoma</option></select></label>
-<button id="save" class="main">ذخیره اکسل</button></div>
-<p id="count" role="status"></p>
-<div id="work"><div><div class="scroll"><table><thead><tr><th>ردیف</th><th>نتیجه کنترل</th><th>کد پرسنلی</th><th>نام و نام خانوادگی</th><th>مبلغ کل خرید</th><th>اقساط</th><th>قسط ماهانه</th><th>تاریخ خرید</th><th>وضعیت شغلی</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
-<p class="bar" style="margin-top:12px"><button id="add">افزودن ردیف</button><button id="undo" hidden>برگرداندن تغییر</button><button id="clear">پاک کردن همه</button></p>
-<small>جدول فقط در همین مرورگر نگه داشته می‌شود. تصویر صفحه‌ها پس از بستن یا تازه‌سازی صفحه نمی‌ماند.</small></div>
-<aside id="view" hidden><div id="tabs"></div><div id="frame"><img id="pic" alt="تصویر صفحه انتخاب‌شده"></div>
-<p class="bar" style="margin-top:8px"><button id="zoom" aria-pressed="false">بزرگ‌نمایی</button><button id="again">خواندن دوباره این صفحه</button></p></aside></div>
+<section id="home">
+<div class="hero"><header><div><h1>لیست‌های خرید اقساطی</h1><p>عکس یا PDF لیست دست‌نویس را بیاورید، ردیف‌ها را کنار تصویر وارد و کنترل کنید و اکسل مرتب بگیرید.</p></div></header><div class="line" id="line"></div></div>
+<div class="kp" id="kp"></div>
+<div class="card"><div class="lh"><h2>همه لیست‌ها</h2><input class="in" id="find" type="search" placeholder="جستجوی نام، کد پرسنلی، سازمان یا ماه" aria-label="جستجو در لیست‌ها" autocomplete="off"></div>
+<div class="scroll"><table id="lists"><thead><tr><th>عنوان</th><th class="opt">سازمان</th><th>دوره</th><th class="opt">ردیف</th><th class="opt">جمع خرید</th><th>وضعیت</th><th></th></tr></thead><tbody></tbody></table></div>
+<p class="none" id="none"></p></div>
 </section>
-</main>
+<section id="app" hidden>
+<div class="card meta">
+<label>عنوان<input class="in" id="m-title"></label><label>سازمان / اداره<input class="in" id="m-org"></label>
+<label>سال<input class="in" id="m-year"></label><label>ماه<input class="in" id="m-month"></label>
+<label>فونت اکسل<select class="in" id="m-font"><option>B Nazanin</option><option>Vazirmatn</option><option>Tahoma</option></select></label>
+<button id="save" class="btn pri"><svg class="i"><use href="#i-save"/></svg>ذخیره اکسل</button></div>
+<div id="work"><div class="card"><div class="row"><p id="count" role="status"></p><button class="btn sm" id="undo" hidden>برگرداندن تغییر</button></div>
+<div class="scroll"><table class="grid"><thead><tr><th>ردیف</th><th>کد پرسنلی</th><th>نام و نام خانوادگی</th><th>مبلغ کل خرید</th><th>اقساط</th><th>قسط ماهانه</th><th>تاریخ خرید</th><th>وضعیت شغلی</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="row" style="margin-top:12px"><button class="btn" id="add"><svg class="i"><use href="#i-plus"/></svg>افزودن ردیف</button><small id="hint"></small></p></div>
+<aside class="card" id="view" hidden><div id="tabs"></div><div id="frame"><img id="pic" alt="تصویر صفحه انتخاب‌شده"></div>
+<p class="row" style="margin-top:10px"><button class="btn sm" id="zoom" aria-pressed="false">بزرگ‌نمایی</button><button class="btn sm" id="again" hidden>خواندن دوباره این صفحه</button><button class="btn sm danger" id="drop-page">حذف تصویر</button></p></aside></div>
+</section>
+</main></div>
+<dialog id="ask" aria-labelledby="ask-t"><h2 id="ask-t">این لیست حذف شود؟</h2><p id="ask-p"></p><form method="dialog" class="row"><button class="btn danger" value="yes">حذف لیست</button><button class="btn" value="no" autofocus>انصراف</button></form></dialog>
+<div id="toast" role="status"><span></span><button hidden>باز کردن فایل</button></div>
 <script src="core.js"></script>
 <script src="app.js"></script>
 </body></html>

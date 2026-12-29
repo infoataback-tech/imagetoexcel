@@ -90,6 +90,6 @@ const Core = (() => {
     ws.autoFilter = { from: { row: 3, column: 1 }, to: { row: last, column: heads.length } };
     return wb.xlsx.writeBuffer();
   }
-  return { latin, digits, num, fa, FIELDS, LABEL, clean, check, workbook };
+  return { latin, digits, num, fa, nameKey, FIELDS, LABEL, clean, check, workbook };
 })();
 if (typeof module !== 'undefined') module.exports = Core;
