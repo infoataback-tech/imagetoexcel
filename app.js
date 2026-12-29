@@ -112,7 +112,7 @@
     }
     if (failed.length) say(`این فایل‌ها باز نشدند: ${failed.join('، ')}. فقط JPG، PNG، WebP و PDF بدون رمز پذیرفته می‌شود.`);
     const n = pages.filter(p => p.state === 'wait').length;
-    $('prog').textContent = n ? `${Core.fa(n)} صفحه آماده خواندن است.` : '';
+    $('prog').textContent = !n ? '' : window.claude ? `${Core.fa(n)} صفحه آماده خواندن است.` : 'ردیف‌ها را از روی تصویر با «افزودن ردیف» وارد کنید.';
     draw();
   }
 
@@ -225,6 +225,10 @@ org, year and month come from the line above the table.`;
   if (old?.rows) {
     rows = old.rows; nextPage = old.nextPage || 1;
     for (const k of META) if (old.meta?.[k]) $('m-' + k).value = old.meta[k];
+  }
+  if (!window.claude) { // لینک عمومی: خواندن خودکار نیست
+    $('read').hidden = $('again').hidden = true;
+    $('how').textContent = 'ردیف‌ها را از روی تصویر وارد کنید. جمع، کد تکراری و مبلغ‌های ناهمخوان خودکار کنترل می‌شود.';
   }
   draw();
 }
