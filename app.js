@@ -356,5 +356,6 @@ org, year and month come from the line above the table.`;
 
   $('again').hidden = !window.claude;
   $('hint').textContent = 'کلید Enter به خانه بعدی می‌رود. ' + (host ? 'همه چیز خودکار ذخیره می‌شود.' : 'جدول در همین مرورگر می‌ماند، ولی تصویر صفحه‌ها پس از بستن نمی‌ماند.');
-  db.all().then(l => { all = l; go('home'); }, e => { console.error(e); go('home'); say('لیست‌های ذخیره‌شده باز نشد: ' + e.message); });
+  busy(true); // تا لیست‌ها از دیتابیس بیاید
+  db.all().then(l => { all = l; working = false; go('home'); }, e => { console.error(e); working = false; go('home'); say('لیست‌های ذخیره‌شده باز نشد: ' + e.message); });
 }
