@@ -181,4 +181,9 @@ const Ocr = (() => {
   }
   return { LONG, load, read, table, run, best, score, decide };
 })();
+// همین فایل در Worker هم اجرا می‌شود تا پنجره هنگام خواندن قفل نشود
+if (typeof importScripts === 'function') onmessage = async ({ data: { im, net, codes, all } }) => {
+  const rows = await Ocr.read(im, Ocr.load(net), { all, known: c => codes.has(c.replace(/^0+/, '')), step: (r, n) => postMessage({ r, n }) });
+  postMessage({ rows });
+};
 if (typeof module !== 'undefined') module.exports = Ocr;
