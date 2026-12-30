@@ -110,7 +110,8 @@
     try {
       const got = await db.pages(l.id);
       if (list !== l) return;
-      pages = got.map(p => ({ ...p, state: 'wait' })); cur = pages[0]?.n ?? null; draw();
+      pages = got.map(p => ({ ...p, state: l.rows.some(r => r.page === p.n) ? 'done' : 'wait' })); // صفحه‌ای که ردیف دارد خودکار از نو خوانده نمی‌شود
+      cur = pages[0]?.n ?? null; draw();
     } catch (e) { console.error(e); say('تصویر صفحه‌ها باز نشد: ' + e.message); }
   }
   function removeList(l) {
@@ -178,7 +179,7 @@
       p.load ??= db.page(list.id, p.n).then(u => { p.url = u; drawView(); }, e => say('تصویر این صفحه باز نشد: ' + e.message));
     } else if (p && $('pic').src !== p.url) $('pic').src = p.url;
     $('again').disabled = !!ctl || !p || p.state === 'wait'; $('drop-page').disabled = working || !p;
-    $('read').hidden = !window.claude || !!ctl || !pages.some(x => x.state === 'wait' || x.state === 'fail');
+    $('read').hidden = !reads() || !!ctl || !pages.some(x => x.state === 'wait' || x.state === 'fail');
     $('stop').hidden = !ctl;
   }
 
@@ -230,8 +231,10 @@
       } catch (e) { console.error(e); failed.push(f.name); }
     }
     if (failed.length) say(`این فایل‌ها باز نشدند: ${failed.join('، ')}. فقط JPG، PNG، WebP و PDF بدون رمز پذیرفته می‌شود.`);
-    $('prog').textContent = pages.length ? window.claude ? 'صفحه‌ها آماده خواندن است.' : 'ردیف‌ها را از روی تصویر وارد کنید.' : '';
+    $('prog').textContent = pages.length ? reads() ? 'صفحه‌ها آماده خواندن است.' : 'ردیف‌ها را از روی تصویر وارد کنید.' : '';
     busy(false); draw(); store();
+    const fresh = pages.filter(p => p.state === 'wait');
+    if (net && !window.claude && fresh.length) await readPages(fresh);
   }
 
   // ---------- خواندن دست‌خط ----------
@@ -271,10 +274,51 @@ org, year and month come from the line above the table.`;
     unavailable: 'خواندن خودکار در این نما در دسترس نیست. این صفحه را در claude.ai و با حساب خود باز کنید، یا ردیف‌ها را دستی وارد کنید.',
   };
 
+  // ردیف‌های قبلی همین صفحه جایگزین می‌شوند و ترتیب صفحه‌ها حفظ می‌شود
+  function place(p, got) {
+    if (list.rows.some(r => r.page === p.n)) keep();
+    const rest = list.rows.filter(r => r.page !== p.n), at = rest.findIndex(r => r.page > p.n);
+    rest.splice(at < 0 ? rest.length : at, 0, ...got); list.rows = rest;
+  }
+
+  // خواندن روی خود رایانه: عددها با شبکه digits.bin و نام از روی کد در لیست‌های قبلی
+  let net = null;
+  const reads = () => !!(window.claude || net);
+  function names() {
+    const m = new Map();
+    for (const l of [...all].reverse()) for (const r of l.rows) if (r.code && r.name && (r.ok || !r.unsure.includes('code') && !r.unsure.includes('name'))) m.set(r.code, r.name);
+    return m;
+  }
+  async function readHere(p) {
+    const img = await createImageBitmap(await (await fetch(p.url ??= await db.page(list.id, p.n))).blob()), s = Ocr.LONG / Math.max(img.width, img.height);
+    const c = canvasOf(img.width * s, img.height * s), g = c.getContext('2d', { willReadFrequently: true });
+    g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height); img.close();
+    const d = g.getImageData(0, 0, c.width, c.height).data, gray = new Uint8Array(c.width * c.height), known = names();
+    for (let i = 0; i < gray.length; i++) gray[i] = .299 * d[4 * i] + .587 * d[4 * i + 1] + .114 * d[4 * i + 2] + .5;
+    const rows = await Ocr.read({ g: gray, w: c.width, h: c.height }, net, { known, step: async (r, n) => {
+      if (ctl.signal.aborted) throw { code: 'cancelled' };
+      $('prog').textContent = `در حال خواندن صفحه ${Core.fa(p.n)}، ردیف ${Core.fa(r)} از ${Core.fa(n)}`;
+      await new Promise(ok => setTimeout(ok)); // پنجره پاسخ‌گو بماند
+    } });
+    if (!rows?.length) throw { code: 'no_table' };
+    return rows.map(r => Core.clean({ ...r, name: known.get(r.code) }, p.n));
+  }
+
   async function readPages(todo, fresh) {
     say(''); ctl = new AbortController(); busy(true); drawView();
     $('prog').textContent = 'در حال آماده‌سازی';
     try {
+      if (!window.claude) {
+        const lost = [];
+        for (const p of todo) {
+          p.state = 'busy'; drawView();
+          try { place(p, await readHere(p)); p.state = 'done'; cur = p.n; draw(); store(); }
+          catch (e) { p.state = 'fail'; if (e?.code !== 'no_table') throw e; lost.push(Core.fa(p.n)); }
+        }
+        if (lost.length) say(`در صفحه ${lost.join('، ')} جدول پیدا نشد. عکسی صاف و روشن بگیرید که هر چهار گوشه جدول در آن باشد، یا ردیف‌ها را دستی وارد کنید.`);
+        $('prog').textContent = lost.length === todo.length ? '' : 'خواندن تمام شد. خانه‌های رنگی را بازبینی کنید و بقیه عددها را یک بار با عکس مقایسه کنید.';
+        return;
+      }
       const sample = await window.claude?.use?.('sample');
       const lim = sample && await sample.limits().catch(() => null);
       if (!lim?.images) throw { code: 'unavailable' };
@@ -286,10 +330,7 @@ org, year and month come from the line above the table.`;
           const ans = await sample.json(PROMPT, { images: await slices(p.canvas, lim.images.maxCount), modelTier: 'complex', signal: ctl.signal, ...(fresh && { cache: false }) });
           const got = (Array.isArray(ans?.rows) ? ans.rows : []).map(r => Core.clean(r, p.n));
           if (!got.length) throw { code: 'invalid_json' };
-          if (list.rows.some(r => r.page === p.n)) keep();
-          // ردیف‌های قبلی همین صفحه جایگزین می‌شوند و ترتیب صفحه‌ها حفظ می‌شود
-          const rest = list.rows.filter(r => r.page !== p.n), at = rest.findIndex(r => r.page > p.n);
-          rest.splice(at < 0 ? rest.length : at, 0, ...got); list.rows = rest;
+          place(p, got);
           for (const k of ['org', 'year', 'month']) if (!$('m-' + k).value) $('m-' + k).value = String(ans[k] ?? '').slice(0, 120);
           p.state = 'done'; cur = p.n; draw(); store();
         } catch (e) { p.state = 'fail'; throw e; }
@@ -354,8 +395,9 @@ org, year and month come from the line above the table.`;
     } finally { $('save').disabled = !list.rows.length; }
   };
 
-  $('again').hidden = !window.claude;
   $('hint').textContent = 'کلید Enter به خانه بعدی می‌رود. ' + (host ? 'همه چیز خودکار ذخیره می‌شود.' : 'جدول در همین مرورگر می‌ماند، ولی تصویر صفحه‌ها پس از بستن نمی‌ماند.');
   busy(true); // تا لیست‌ها از دیتابیس بیاید
-  db.all().then(l => { all = l; working = false; go('home'); }, e => { console.error(e); working = false; go('home'); say('لیست‌های ذخیره‌شده باز نشد: ' + e.message); });
+  // بدون digits.bin (مثلاً نسخه وب) ورود دستی می‌ماند
+  const ready = fetch('digits.bin').then(async r => { if (r.ok) net = Ocr.load(await r.arrayBuffer()); }).catch(e => console.warn(e)).then(() => { $('again').hidden = !reads(); });
+  Promise.all([db.all(), ready]).then(([l]) => { all = l; working = false; go('home'); }, e => { console.error(e); working = false; go('home'); say('لیست‌های ذخیره‌شده باز نشد: ' + e.message); });
 }
