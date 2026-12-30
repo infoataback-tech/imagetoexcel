@@ -395,6 +395,25 @@ org, year and month come from the line above the table.`;
   $('go-home').onclick = () => go('home');
   $('go-list').onclick = () => go('list');
   $('go-new').onclick = newList;
+
+  // ---------- درباره و به‌روزرسانی ----------
+  const upNew = 'بررسی نسخه تازه';
+  let next = null;
+  $('go-about').onclick = () => { $('up-msg').textContent = ''; next = null; $('up').textContent = upNew; $('about').showModal(); };
+  if (host) ask('version').then(v => { $('about-v').append(el('br'), `نسخه ${v}`); $('up').hidden = false; }, console.warn);
+  $('up').onclick = async () => {
+    const note = t => { $('up-msg').textContent = t; };
+    $('up').disabled = true;
+    try {
+      if (!next) {
+        note('در حال بررسی گیت‌هاب…'); next = await ask('update');
+        if (next) { note(`نسخه ${next} آماده است. برنامه بسته و دوباره باز می‌شود و لیست‌ها می‌مانند.`); $('up').textContent = 'دانلود و نصب'; }
+        else note('همین نسخه تازه‌ترین است.');
+      } else if (working) note('اول صبر کنید تا خواندن صفحه تمام شود.');
+      else { busy(true); note('در حال دانلود. برنامه را نبندید…'); await saving; await ask('install'); }
+    } catch (e) { console.error(e); busy(false); note('به‌روزرسانی انجام نشد و برنامه فعلی سر جایش است. ' + e.message); }
+    finally { $('up').disabled = false; }
+  };
   $('toast').lastChild.onclick = () => ask('open').catch(e => say('فایل باز نشد: ' + e.message));
 
   $('save').onclick = async () => {
