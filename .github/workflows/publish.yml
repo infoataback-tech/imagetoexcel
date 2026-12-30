@@ -1,0 +1,26 @@
+# exe شاخه download را به پیش‌نویس Release می‌افزاید و منتشر می‌کند؛ فقط دستی اجرا می‌شود
+name: publish
+on:
+  workflow_dispatch:
+    inputs:
+      tag: { description: "Tag of an existing draft release, such as v2.1.0", required: true }
+      sha256: { description: "SHA-256 of the tested ListToExcel.exe", required: true }
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ inputs.tag }}
+      SHA: ${{ inputs.sha256 }}
+    steps:
+      - run: |
+          set -euo pipefail
+          [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true ]
+          gh api "repos/$GH_REPO/contents/ListToExcel.exe?ref=download" -H 'Accept: application/vnd.github.raw' > ListToExcel.exe
+          echo "$SHA  ListToExcel.exe" | sha256sum -c -
+          gh release upload "$TAG" ListToExcel.exe --clobber
+          [ "$(gh release view "$TAG" --json assets --jq '.assets[] | select(.name == "ListToExcel.exe") | .digest')" = "sha256:$SHA" ]
+          gh release edit "$TAG" --draft=false --latest
