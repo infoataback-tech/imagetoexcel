@@ -115,9 +115,9 @@ dialog{width:min(460px,calc(100vw - 24px));padding:22px;border:0;border-radius:2
 <main id="main" tabindex="-1">
 <p id="msg" role="alert" hidden></p>
 <section id="home">
-<div class="hero"><header><div><h1>لیست‌های خرید اقساطی</h1><p>عکس یا PDF لیست دست‌نویس را بیاورید، ردیف‌ها را کنار تصویر وارد و کنترل کنید و اکسل مرتب بگیرید.</p></div></header><div class="line" id="line"></div></div>
+<div class="hero"><header><div><h1>لیست‌های خرید اقساطی</h1><p>عکس یا PDF لیست دست‌نویس را بیاورید، عددها خودکار خوانده می‌شود، نام از روی کد می‌آید؛ کنار تصویر کنترل کنید و اکسل مرتب بگیرید.</p></div></header><div class="line" id="line"></div></div>
 <div class="kp" id="kp"></div>
-<div class="card"><div class="lh"><h2>همه لیست‌ها</h2><input class="in" id="find" type="search" placeholder="جستجوی نام، کد پرسنلی، سازمان یا ماه" aria-label="جستجو در لیست‌ها" autocomplete="off"></div>
+<div class="card"><div class="lh"><h2>همه لیست‌ها</h2><label class="btn sm pick" title="برای پر شدن خودکار نام از روی کد پرسنلی"><span id="staff-n">وارد کردن اکسل پرسنل</span><input id="staff" type="file" accept=".xlsx"></label><input class="in" id="find" type="search" placeholder="جستجوی نام، کد پرسنلی، سازمان یا ماه" aria-label="جستجو در لیست‌ها" autocomplete="off"></div>
 <div class="scroll"><table id="lists"><thead><tr><th>عنوان</th><th class="opt">سازمان</th><th>دوره</th><th class="opt">ردیف</th><th class="opt">جمع خرید</th><th>وضعیت</th><th></th></tr></thead><tbody></tbody></table></div>
 <p class="none" id="none"></p></div>
 </section>

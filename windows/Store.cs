@@ -15,6 +15,7 @@ public sealed class Store : IDisposable
             CREATE TABLE IF NOT EXISTS lists(id INTEGER PRIMARY KEY, saved TEXT NOT NULL, data TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS pages(list_id INTEGER NOT NULL REFERENCES lists(id) ON DELETE CASCADE, n INTEGER NOT NULL,
                 name TEXT NOT NULL, image BLOB NOT NULL, PRIMARY KEY(list_id, n));
+            CREATE TABLE IF NOT EXISTS staff(code TEXT PRIMARY KEY, name TEXT NOT NULL);
             """);
     }
 
@@ -46,6 +47,17 @@ public sealed class Store : IDisposable
                     ("$id", id), ("$n", n), ("$name", (string)q["name"]!), ("$image", Convert.FromBase64String((string)q["b64"]!)));
                 return null;
             case "delPage": Run("DELETE FROM pages WHERE list_id=$id AND n=$n", ("$id", id), ("$n", n)); return null;
+            case "staff": return Rows("SELECT code, name FROM staff", r => new JsonArray(r.GetString(0), r.GetString(1)));
+            case "putStaff": // فهرست تازه جای قبلی را می‌گیرد؛ یا کامل، یا هیچ
+                Run("BEGIN");
+                try
+                {
+                    Run("DELETE FROM staff");
+                    foreach (var p in q["staff"]!.AsArray()) Run("INSERT OR REPLACE INTO staff VALUES($c,$n)", ("$c", (string)p![0]!), ("$n", (string)p[1]!));
+                    Run("COMMIT");
+                }
+                catch { Run("ROLLBACK"); throw; }
+                return null;
             default: throw new InvalidOperationException("op");
         }
     }

@@ -30,6 +30,9 @@ const O = require('./ocr.js');
   assert.deepEqual(O.decide(cells), { code: '81000001', count: '4', monthly: '30000000', total: '120000000', unsure: [] });
   assert.deepEqual(O.decide({ ...cells, total: lp('150000000') }).unsure, ['total', 'count', 'monthly']);
   assert.deepEqual(O.decide({ ...cells, code: lp('810001') }).unsure, ['code']);
+  // با فهرست پرسنل: کد شناخته‌شده پذیرفته و کد ناشناس علامت می‌خورد
+  assert.deepEqual(O.decide(cells, c => c === '81000001', true).unsure, []);
+  assert.deepEqual(O.decide(cells, () => false, true).unsure, ['code']);
 }
 (async () => {
   const wb = new ExcelJS.Workbook();
@@ -38,5 +41,9 @@ const O = require('./ocr.js');
   assert.equal(ws.getCell('B4').value, '0081');
   assert.equal(ws.getCell('J5').value, 'نیاز به بازبینی');
   assert.equal(ws.getCell('D6').value.result, 21);
+  const people = new ExcelJS.Workbook(), ps = people.addWorksheet('الف');
+  ps.addRows([['فهرست کارکنان'], ['ردیف', 'نام', 'نام خانوادگي', 'كد پرسنلي'], [1, 'نمونه', 'یک', 81168051], [2, 'نمونه', 'دو', '۰۰۸۱۰۰۰۰۰۱'], [3, '', '', 5]]);
+  assert.deepEqual(C.staff(people), [['81168051', 'نمونه یک'], ['81000001', 'نمونه دو']]);
+  assert.deepEqual(C.staff(wb).map(p => p[0]), ['81', '81000001']);
   console.log('ok');
 })();

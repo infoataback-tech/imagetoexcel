@@ -28,6 +28,7 @@
     page: async (id, n) => 'data:image/jpeg;base64,' + await ask('page', { id, n }),
     putPage: async (id, p, blob) => ask('putPage', { id, n: p.n, name: p.name, b64: await b64(blob) }),
     delPage: (id, n) => ask('delPage', { id, n }),
+    staff: () => ask('staff'), putStaff: staff => ask('putStaff', { staff }),
   } : {
     all: async () => {
       const old = JSON.parse(localStorage.getItem(OLD) || 'null');
@@ -37,6 +38,7 @@
     put: async l => localStorage.setItem(KEY, JSON.stringify([l, ...local().filter(x => x.id !== l.id)])),
     del: async id => localStorage.setItem(KEY, JSON.stringify(local().filter(x => x.id !== id))),
     pages: async () => [], putPage: async () => {}, delPage: async () => {},
+    staff: async () => JSON.parse(localStorage.getItem(KEY + '-staff') || '[]'), putStaff: async s => localStorage.setItem(KEY + '-staff', JSON.stringify(s)),
   };
   // هر تغییر فوری ذخیره می‌شود؛ تغییرهای حین ذخیره یک‌جا در نوبت بعد می‌روند
   const dirty = new Set();
@@ -93,7 +95,7 @@
   function nav() {
     const home = $('app').hidden;
     $('go-home').ariaCurrent = home ? 'page' : null; $('go-list').ariaCurrent = home ? null : 'page';
-    $('go-home').disabled = $('go-new').disabled = $('file').disabled = working;
+    $('go-home').disabled = $('go-new').disabled = $('file').disabled = $('staff').disabled = working;
     $('go-list').disabled = !list;
   }
   const busy = b => { working = b; nav(); };
@@ -158,7 +160,11 @@
         r[f] = isNum ? Core.num(input.value) : f === 'code' ? Core.digits(input.value) : input.value.trim();
         r.unsure = r.unsure.filter(x => x !== f); changed();
       };
-      input.onchange = () => { input.value = shown(r, f); };
+      input.onchange = () => {
+        input.value = shown(r, f);
+        const name = f === 'code' && names().get(Core.codeKey(r.code)); // کد که درست شد، نامش هم می‌آید
+        if (name && name !== r.name) { r.name = tr.querySelector('[data-f=name] input').value = name; r.unsure = r.unsure.filter(x => x !== 'name'); changed(); }
+      };
       const c = td(Core.LABEL[f], input); c.dataset.f = f; if (isNum || f === 'code') c.className = 'n';
     }
     td('', el('button', { className: 'del', title: 'حذف ردیف', ariaLabel: `حذف ردیف ${i + 1}`, onclick: () => { keep(); list.rows.splice(list.rows.indexOf(r), 1); draw(); store(); } }, icon('del')));
@@ -284,9 +290,11 @@ org, year and month come from the line above the table.`;
   // خواندن روی خود رایانه: عددها با شبکه digits.bin و نام از روی کد در لیست‌های قبلی
   let net = null;
   const reads = () => !!(window.claude || net);
-  function names() {
+  let staff = [];
+  function names() { // کد ← نام؛ اکسل پرسنل بر لیست‌های قبلی مقدم است
     const m = new Map();
-    for (const l of [...all].reverse()) for (const r of l.rows) if (r.code && r.name && (r.ok || !r.unsure.includes('code') && !r.unsure.includes('name'))) m.set(r.code, r.name);
+    for (const l of [...all].reverse()) for (const r of l.rows) if (r.code && r.name && (r.ok || !r.unsure.includes('code') && !r.unsure.includes('name'))) m.set(Core.codeKey(r.code), r.name);
+    for (const [c, n] of staff) m.set(c, n);
     return m;
   }
   async function readHere(p) {
@@ -295,13 +303,13 @@ org, year and month come from the line above the table.`;
     g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height); img.close();
     const d = g.getImageData(0, 0, c.width, c.height).data, gray = new Uint8Array(c.width * c.height), known = names();
     for (let i = 0; i < gray.length; i++) gray[i] = .299 * d[4 * i] + .587 * d[4 * i + 1] + .114 * d[4 * i + 2] + .5;
-    const rows = await Ocr.read({ g: gray, w: c.width, h: c.height }, net, { known, step: async (r, n) => {
+    const rows = await Ocr.read({ g: gray, w: c.width, h: c.height }, net, { known: c => known.has(Core.codeKey(c)), all: staff.length > 0, step: async (r, n) => {
       if (ctl.signal.aborted) throw { code: 'cancelled' };
       $('prog').textContent = `در حال خواندن صفحه ${Core.fa(p.n)}، ردیف ${Core.fa(r)} از ${Core.fa(n)}`;
       await new Promise(ok => setTimeout(ok)); // پنجره پاسخ‌گو بماند
     } });
     if (!rows?.length) throw { code: 'no_table' };
-    return rows.map(r => Core.clean({ ...r, name: known.get(r.code) }, p.n));
+    return rows.map(r => Core.clean({ ...r, name: known.get(Core.codeKey(r.code)) }, p.n));
   }
 
   async function readPages(todo, fresh) {
@@ -342,6 +350,20 @@ org, year and month come from the line above the table.`;
       else { console.error(e); say(WHY[e?.code] || 'خواندن این صفحه انجام نشد. دوباره دکمه خواندن را بزنید.'); }
     } finally { ctl = null; busy(false); drawView(); }
   }
+
+  const staffNote = () => { $('staff-n').textContent = staff.length ? `اکسل پرسنل (${Core.fa(staff.length)} نفر)` : 'وارد کردن اکسل پرسنل'; };
+  $('staff').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f || working) return;
+    say(''); busy(true);
+    try {
+      await lib('exceljs.min.js');
+      const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await f.arrayBuffer());
+      const got = Core.staff(wb);
+      if (!got.length) return say('در این اکسل ستون «کد پرسنلی» و «نام و نام خانوادگی» پیدا نشد.');
+      await db.putStaff(got); staff = got; staffNote(); toast(`کد و نام ${Core.fa(got.length)} نفر ذخیره شد.`);
+    } catch (err) { console.error(err); say('اکسل پرسنل باز نشد. فایل باید xlsx و بدون رمز باشد؛ اگر xls است، در اکسل با قالب xlsx ذخیره کنید.'); }
+    finally { busy(false); }
+  };
 
   // ---------- رویدادها ----------
   $('file').onchange = async e => { const f = [...e.target.files]; e.target.value = ''; await addFiles(f); };
@@ -399,5 +421,5 @@ org, year and month come from the line above the table.`;
   busy(true); // تا لیست‌ها از دیتابیس بیاید
   // بدون digits.bin (مثلاً نسخه وب) ورود دستی می‌ماند
   const ready = fetch('digits.bin').then(async r => { if (r.ok) net = Ocr.load(await r.arrayBuffer()); }).catch(e => console.warn(e)).then(() => { $('again').hidden = !reads(); });
-  Promise.all([db.all(), ready]).then(([l]) => { all = l; working = false; go('home'); }, e => { console.error(e); working = false; go('home'); say('لیست‌های ذخیره‌شده باز نشد: ' + e.message); });
+  Promise.all([db.all(), db.staff(), ready]).then(([l, s]) => { all = l; staff = s; staffNote(); working = false; go('home'); }, e => { console.error(e); working = false; go('home'); say('لیست‌های ذخیره‌شده باز نشد: ' + e.message); });
 }

@@ -155,27 +155,27 @@ const Ocr = (() => {
     });
     return lse(a.at(-1), a.at(-2));
   }
-  // مبلغ کل = تعداد × قسط، پس سه خانه با هم خوانده می‌شوند. known: کدهای شناخته‌شده
-  function decide(lp, known) {
+  // مبلغ کل = تعداد × قسط، پس سه خانه با هم خوانده می‌شوند. known: آیا کد شناخته‌شده است؛ all: فهرست پرسنل کامل است
+  function decide(lp, known, all) {
     const nb = Object.fromEntries(Object.keys(COLS).map(k => [k, best(lp[k])])), C = [], pos = s => s && s[0] !== '0';
     for (const [c, sc] of nb.count) if (pos(c) && +c <= 60) for (const [m, sm] of nb.monthly) if (pos(m)) { const t = String(c * m); C.push([sc + sm + score(lp.total, t), c, m, t]); }
     C.sort((a, b) => b[0] - a[0]);
     const free = nb.count[0][1] + nb.monthly[0][1] + nb.total[0][1], sure = C.length > 0 && free - C[0][0] < 4 && (C.length < 2 || C[0][0] - C[1][0] > 2);
     const [count, monthly, total] = C.length ? C[0].slice(1) : [nb.count, nb.monthly, nb.total].map(q => q[0][0]);
-    const fits = q => q[0].length === 8 || q[0].length === 10, hit = known?.size ? nb.code.filter(q => known.has(q[0]))[0] : null;
+    const fits = q => q[0].length === 8 || q[0].length === 10, hit = known && nb.code.find(q => known(q[0]));
     const code = hit || nb.code.find(fits) || nb.code[0], lead = nb.code[0][1] - (nb.code[1]?.[1] ?? -Infinity);
-    const codeSure = hit ? nb.code[0][1] - hit[1] < 2 : code === nb.code[0] && fits(code) && lead > 2;
+    const codeSure = hit ? nb.code[0][1] - hit[1] < 2 : !all && code === nb.code[0] && fits(code) && lead > 2;
     return { code: code[0], count, monthly, total, unsure: [...(sure ? [] : ['total', 'count', 'monthly']), ...(codeSure ? [] : ['code'])] };
   }
 
   // im: { g: خاکستری ۸ بیتی، w، h } با ضلع بلند LONG. اگر جدول پیدا نشود null
-  async function read(im, net, { known, step } = {}) {
+  async function read(im, net, { known, all, step } = {}) {
     const t = table(im); if (!t) return null;
     const rows = [], n = t.hs.length - 2; // ردیف اول سرستون است
     for (let r = 1; r <= n; r++) {
       await step?.(r, n);
       if (!filled(cell(im, t, r, COLS.total))) continue;
-      rows.push(decide(Object.fromEntries(Object.entries(COLS).map(([k, c]) => [k, run(net, cell(im, t, r, c))])), known));
+      rows.push(decide(Object.fromEntries(Object.entries(COLS).map(([k, c]) => [k, run(net, cell(im, t, r, c))])), known, all));
     }
     return rows;
   }
