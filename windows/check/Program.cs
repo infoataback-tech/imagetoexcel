@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 
+if (args[0] == "update") { await UpdaterCheck.Run(); return; }
 using var store = new Store(args[0]);
 while (Console.ReadLine() is { } line)
 {

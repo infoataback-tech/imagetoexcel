@@ -9,11 +9,13 @@ static class Program
     public const string Title = "لیست خرید به اکسل";
 
     [STAThread]
-    static void Main()
+    static void Main(string[] args)
     {
         ApplicationConfiguration.Initialize();
         using var one = new Mutex(true, @"Local\ListToExcel", out var first);
+        if (!first && args is ["--updated"]) try { first = one.WaitOne(TimeSpan.FromSeconds(30)); } catch (AbandonedMutexException) { first = true; } // نسخه قبلی در حال بسته شدن است
         if (!first) { Say("برنامه همین حالا باز است.", MessageBoxIcon.Information); return; }
+        Updater.CleanUp(Environment.ProcessPath!);
         var file = Path.ChangeExtension(Environment.ProcessPath!, ".db");
         Store store;
         try { store = new Store(file); }
@@ -35,6 +37,8 @@ sealed class Window : Form
     readonly WebView2 web = new() { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.FromArgb(0x06, 0x22, 0x2d) };
     readonly Store store;
     string? lastExcel;
+    static readonly Version version = typeof(Window).Assembly.GetName().Version!;
+    readonly Updater update = new("infoataback-tech/imagetoexcel", "ListToExcel.exe", Environment.ProcessPath!, new Version(version.Major, version.Minor, version.Build));
 
     public Window(Store store)
     {
@@ -83,7 +87,7 @@ sealed class Window : Form
         core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.All);
         core.WebResourceRequested += (_, e) =>
         {
-            // فقط فایل‌های داخل exe؛ هیچ درخواستی به اینترنت نمی‌رود
+            // فقط فایل‌های داخل exe؛ صفحه هیچ درخواستی به اینترنت نمی‌فرستد (به‌روزرسانی جدا و فقط با دکمه است: Updater.cs)
             var url = new Uri(e.Request.Uri);
             if (url.Scheme is "blob" or "data") return;
             var name = url.AbsolutePath.TrimStart('/') is { Length: > 0 } p ? p : "index.html";
@@ -102,7 +106,7 @@ sealed class Window : Form
         core.Navigate(Home);
     }
 
-    void Answer(JsonNode q)
+    async void Answer(JsonNode q)
     {
         var a = new JsonObject { ["call"] = q["call"]!.DeepClone() };
         try
@@ -111,10 +115,13 @@ sealed class Window : Form
             {
                 "excel" => SaveExcel(q),
                 "open" => Open(),
+                "version" => version.ToString(3),
+                "update" => await update.Find(),
+                "install" => await Install(),
                 _ => store.Handle(q),
             };
         }
-        catch (Exception e) { a["error"] = e.Message; }
+        catch (Exception e) { a["error"] = (string?)q["op"] is "update" or "install" ? Updater.Explain(e) : e.Message; }
         web.CoreWebView2.PostWebMessageAsJson(a.ToJsonString());
     }
 
@@ -130,6 +137,14 @@ sealed class Window : Form
     JsonNode? Open()
     {
         if (lastExcel is not null) Process.Start(new ProcessStartInfo(lastExcel) { UseShellExecute = true });
+        return null;
+    }
+
+    async Task<JsonNode?> Install()
+    {
+        await update.Install();
+        update.Restart();
+        BeginInvoke(Close);
         return null;
     }
 

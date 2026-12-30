@@ -84,7 +84,7 @@ th,td{padding:9px 12px;text-align:start;border-bottom:1px solid var(--line)}th{f
 #rows .why{grid-row:2;grid-column:2/-1;padding:0 4px 6px}.why>div{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center}.why .res{display:flex;flex-wrap:wrap;gap:4px}.why .tag{white-space:normal}.why label{display:flex;gap:6px;align-items:center;min-height:34px;cursor:pointer;font-size:14px}.why input{width:18px;height:18px;margin:0;accent-color:var(--teal)}
 .del{width:36px;height:42px;border:0;border-radius:9px;background:none;color:var(--ink2);display:grid;place-items:center}.del:hover{background:var(--badb);color:var(--bad)}
 /* پیام و پنجره */
-dialog{width:min(460px,calc(100vw - 24px));padding:22px;border:0;border-radius:22px;color:var(--ink);box-shadow:0 24px 80px #0006}dialog[open]{animation:pop .3s var(--ease)}dialog::backdrop{background:#04151c99}@keyframes pop{from{opacity:0;translate:0 26px}}dialog p{margin:8px 0 18px}
+dialog{width:min(460px,calc(100vw - 24px));padding:22px;border:0;border-radius:22px;color:var(--ink);box-shadow:0 24px 80px #0006}dialog[open]{animation:pop .3s var(--ease)}dialog::backdrop{background:#04151c99}@keyframes pop{from{opacity:0;translate:0 26px}}dialog p{margin:8px 0 18px}dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0;padding:12px 16px;border-radius:14px;background:var(--soft)}dt{color:var(--ink2)}dd{margin:0;text-align:right;user-select:text;font-family:"Segoe UI",Tahoma,sans-serif}
 #toast{position:fixed;inset:8px 0 auto;width:fit-content;margin-inline:auto;z-index:9;display:flex;align-items:center;gap:12px;max-width:min(620px,100vw - 460px);line-height:1.4;padding:7px 18px;border-radius:12px;background:var(--deep);color:#fff;opacity:0;translate:0 -16px;visibility:hidden;transition:.25s}#toast.on{opacity:1;translate:0;visibility:visible}#toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#toast button{flex:none;white-space:nowrap;border:0;background:none;color:var(--accent);font-weight:700;min-height:36px}
 @media(max-width:1000px){.meta{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:701px) and (max-width:1000px){.grid th{font-size:12px;padding-inline:3px}.grid th:first-child{font-size:0}.shell{grid-template-columns:56px minmax(0,1fr)}.rail{padding:12px 4px}.rail button{width:48px;min-height:52px;font-size:0;gap:0}.mark{width:44px;height:44px}.mark svg{width:28px}main{padding-inline:10px}.card{padding-inline:10px}.grid tr{grid-template-columns:26px 1.2fr 1.5fr 1.25fr .5fr 1.15fr 1fr .95fr 32px}#rows td{padding-inline:3px}#rows td:first-child{padding-inline:4px 0}#rows input:not([type]){font-size:14px;padding-inline:4px}.del{width:30px}}
@@ -100,6 +100,7 @@ dialog{width:min(460px,calc(100vw - 24px));padding:22px;border:0;border-radius:2
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 <symbol id="i-img" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.500 9h.01"/></symbol>
 <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v5M12 8h.01"/></symbol>
 <symbol id="i-del" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5"/></symbol>
 </defs></svg>
 <div class="shell" id="shell">
@@ -108,6 +109,7 @@ dialog{width:min(460px,calc(100vw - 24px));padding:22px;border:0;border-radius:2
 <button id="go-home" title="لیست‌ها"><span class="ic"><svg class="i"><use href="#i-home"/></svg></span>لیست‌ها</button>
 <button id="go-list" title="لیست باز"><span class="ic"><svg class="i"><use href="#i-edit"/></svg></span>لیست باز</button>
 <button id="go-new" title="لیست جدید"><span class="ic"><svg class="i"><use href="#i-plus"/></svg></span>لیست جدید</button>
+<button id="go-about" title="درباره"><span class="ic"><svg class="i"><use href="#i-info"/></svg></span>درباره</button>
 </nav>
 <header class="top"><b>لیست خرید به اکسل</b><span id="prog" role="status"></span>
 <button class="btn" id="stop" hidden>توقف</button><button class="btn pri" id="read" hidden>خواندن صفحه‌ها</button>
@@ -134,6 +136,7 @@ dialog{width:min(460px,calc(100vw - 24px));padding:22px;border:0;border-radius:2
 <p class="row" style="margin-top:10px"><button class="btn sm" id="zoom" aria-pressed="false">بزرگ‌نمایی</button><button class="btn sm" id="again" hidden>خواندن دوباره این صفحه</button><button class="btn sm danger" id="drop-page">حذف تصویر</button></p></aside></div>
 </section>
 </main></div>
+<dialog id="about" aria-labelledby="about-t"><h2 id="about-t">لیست خرید به اکسل</h2><p id="about-v">عکس لیست دست‌نویس را روی همین رایانه می‌خواند و به اکسل تبدیل می‌کند.</p><dl><dt>برنامه‌نویس</dt><dd dir="ltr">chobakk</dd><dt>نام</dt><dd dir="ltr">Mostafa Davoodi</dd><dt>ایمیل</dt><dd dir="ltr">chobakk72@gmail.com</dd><dt>تلفن</dt><dd dir="ltr">+989035585175</dd></dl><p id="up-msg" role="status"></p><form method="dialog" class="row"><button class="btn pri" id="up" type="button" hidden>بررسی نسخه تازه</button><button class="btn">بستن</button></form></dialog>
 <dialog id="ask" aria-labelledby="ask-t"><h2 id="ask-t">این لیست حذف شود؟</h2><p id="ask-p"></p><form method="dialog" class="row"><button class="btn danger" value="yes">حذف لیست</button><button class="btn" value="no" autofocus>انصراف</button></form></dialog>
 <div id="toast" role="status"><span></span><button hidden>باز کردن فایل</button></div>
 <script src="core.js"></script>
