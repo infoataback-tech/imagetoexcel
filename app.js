@@ -303,11 +303,14 @@ org, year and month come from the line above the table.`;
     g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height); img.close();
     const d = g.getImageData(0, 0, c.width, c.height).data, gray = new Uint8Array(c.width * c.height), known = names();
     for (let i = 0; i < gray.length; i++) gray[i] = .299 * d[4 * i] + .587 * d[4 * i + 1] + .114 * d[4 * i + 2] + .5;
-    const rows = await Ocr.read({ g: gray, w: c.width, h: c.height }, net, { known: c => known.has(Core.codeKey(c)), all: staff.length > 0, step: async (r, n) => {
-      if (ctl.signal.aborted) throw { code: 'cancelled' };
-      $('prog').textContent = `در حال خواندن صفحه ${Core.fa(p.n)}، ردیف ${Core.fa(r)} از ${Core.fa(n)}`;
-      await new Promise(ok => setTimeout(ok)); // پنجره پاسخ‌گو بماند
-    } });
+    const w = new Worker('ocr.js'), stop = ctl.signal;
+    const rows = await new Promise((ok, no) => {
+      w.onmessage = ({ data }) => 'rows' in data ? ok(data.rows) : $('prog').textContent = `در حال خواندن صفحه ${Core.fa(p.n)}، ردیف ${Core.fa(data.r)} از ${Core.fa(data.n)}`;
+      w.onerror = e => no(new Error(e.message || 'ocr.js'));
+      const end = () => no({ code: 'cancelled' });
+      stop.aborted ? end() : stop.addEventListener('abort', end);
+      w.postMessage({ im: { g: gray, w: c.width, h: c.height }, net, codes: new Set(known.keys()), all: staff.length > 0 });
+    }).finally(() => w.terminate());
     if (!rows?.length) throw { code: 'no_table' };
     return rows.map(r => Core.clean({ ...r, name: known.get(Core.codeKey(r.code)) }, p.n));
   }
@@ -439,6 +442,6 @@ org, year and month come from the line above the table.`;
   $('hint').textContent = 'کلید Enter به خانه بعدی می‌رود. ' + (host ? 'همه چیز خودکار ذخیره می‌شود.' : 'جدول در همین مرورگر می‌ماند، ولی تصویر صفحه‌ها پس از بستن نمی‌ماند.');
   busy(true); // تا لیست‌ها از دیتابیس بیاید
   // بدون digits.bin (مثلاً نسخه وب) ورود دستی می‌ماند
-  const ready = fetch('digits.bin').then(async r => { if (r.ok) net = Ocr.load(await r.arrayBuffer()); }).catch(e => console.warn(e)).then(() => { $('again').hidden = !reads(); });
+  const ready = fetch('digits.bin').then(async r => { if (r.ok) net = await r.arrayBuffer(); }).catch(e => console.warn(e)).then(() => { $('again').hidden = !reads(); });
   Promise.all([db.all(), db.staff(), ready]).then(([l, s]) => { all = l; staff = s; staffNote(); working = false; go('home'); }, e => { console.error(e); working = false; go('home'); say('لیست‌های ذخیره‌شده باز نشد: ' + e.message); });
 }
