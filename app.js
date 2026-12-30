@@ -324,7 +324,7 @@ org, year and month come from the line above the table.`;
         for (const p of todo) {
           p.state = 'busy'; drawView();
           try { place(p, await readHere(p)); p.state = 'done'; cur = p.n; draw(); store(); }
-          catch (e) { p.state = 'fail'; if (e?.code !== 'no_table') throw e; lost.push(Core.fa(p.n)); }
+          catch (e) { p.state = list.rows.some(r => r.page === p.n) ? 'done' : 'fail'; if (e?.code !== 'no_table') throw e; lost.push(Core.fa(p.n)); }
         }
         if (lost.length) say(`در صفحه ${lost.join('، ')} جدول پیدا نشد. عکسی صاف و روشن بگیرید که هر چهار گوشه جدول در آن باشد، یا ردیف‌ها را دستی وارد کنید.`);
         $('prog').textContent = lost.length === todo.length ? '' : 'خواندن تمام شد. خانه‌های رنگی را بازبینی کنید و بقیه عددها را یک بار با عکس مقایسه کنید.';
