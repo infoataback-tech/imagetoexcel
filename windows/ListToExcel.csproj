@@ -25,7 +25,9 @@
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
     <Compile Remove="check/**" />
-    <EmbeddedResource Include="../index.html;../core.js;../app.js;../exceljs.min.js;../pdf.min.js;../pdf.worker.min.js;../Vazirmatn-FD-Regular.woff2;../Vazirmatn-FD-Bold.woff2" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../index.html;../core.js;../ocr.js;../app.js;../exceljs.min.js;../pdf.min.js;../pdf.worker.min.js;../Vazirmatn-FD-Regular.woff2;../Vazirmatn-FD-Bold.woff2" LogicalName="%(Filename)%(Extension)" />
+    <!-- شبکه عددخوان؛ در مخزن نیست، چون از لیست‌های واقعی ساخته شده است -->
+    <EmbeddedResource Include="../digits.bin" LogicalName="digits.bin" Condition="Exists('../digits.bin')" />
     <EmbeddedResource Include="icon.ico" LogicalName="icon.ico" />
   </ItemGroup>
   <!-- بسته WebView2 نسخه WPF را هم می‌آورد که اینجا لازم نیست -->

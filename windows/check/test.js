@@ -13,10 +13,14 @@ const start = () => {
   await s.ask({ op: 'put', id, saved: '2', data });
   await s.ask({ op: 'putPage', id, n: 1, name: 'a.jpg', b64: '/9j/AAA=' });
   assert((await s.ask({ op: 'putPage', id: 5, n: 1, name: 'x', b64: '' })).error); // لیست ناشناس
+  await s.ask({ op: 'putStaff', staff: [['9', 'قدیمی']] });
+  await s.ask({ op: 'putStaff', staff: [['81', "علی' --"], ['82', 'ب']] });
+  assert((await s.ask({ op: 'putStaff', staff: [['83', 'ج'], ['84', null]] })).error); // فهرست خراب، قبلی را پاک نمی‌کند
   await s.end(); s = start(); // باز کردن دوباره برنامه
   assert.deepEqual((await s.ask({ op: 'all' })).result, [{ ...data, id, saved: '2' }]);
   assert.deepEqual((await s.ask({ op: 'pages', id })).result, [{ n: 1, name: 'a.jpg' }]);
   assert.equal((await s.ask({ op: 'page', id, n: 1 })).result, '/9j/AAA=');
+  assert.deepEqual((await s.ask({ op: 'staff' })).result, [['81', "علی' --"], ['82', 'ب']]);
   await s.ask({ op: 'del', id });
   assert.deepEqual((await s.ask({ op: 'pages', id })).result, []); // تصویرها هم پاک می‌شوند
   await s.end();

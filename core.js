@@ -39,6 +39,31 @@ const Core = (() => {
     });
   }
 
+  // صفر اول کد در اکسل گم می‌شود، پس بدون آن مقایسه می‌شود
+  const codeKey = s => digits(s).replace(/^0+/, '');
+  // اکسل پرسنل: ستون‌های کد و نام از روی سرستون پیدا می‌شوند؛ خروجی [[کد، نام]]
+  function staff(wb) {
+    for (const ws of wb.worksheets) for (let h = 1; h <= Math.min(20, ws.rowCount); h++) {
+      const col = {};
+      ws.getRow(h).eachCell((c, i) => {
+        const t = nameKey(c.text);
+        if (/^(کد|شماره)(پرسنلی|پرسنل|کارمندی|کارمند|کارگزینی|مستخدم)?$/.test(t)) col.code = /^(کد|شماره)$/.test(t) ? col.code ?? i : i;
+        else if (/^نامونامخانوادگی$|^نامخانوادگیونام$/.test(t)) col.full = i;
+        else if (t === 'نام') col.first = i;
+        else if (/^(نامخانوادگی|فامیل|فامیلی)$/.test(t)) col.last = i;
+      });
+      const by = col.full ? [col.full] : [col.first, col.last].filter(Boolean);
+      if (!col.code || !by.length) continue;
+      const m = new Map();
+      for (let r = h + 1; r <= ws.rowCount; r++) {
+        const row = ws.getRow(r), code = codeKey(row.getCell(col.code).text), name = by.map(i => row.getCell(i).text.trim()).filter(Boolean).join(' ').slice(0, 120);
+        if (code && name) m.set(code, name);
+      }
+      if (m.size) return [...m];
+    }
+    return [];
+  }
+
   async function workbook(ExcelJS, meta, rows) {
     const font = meta.font || 'B Nazanin', res = check(rows);
     const wb = new ExcelJS.Workbook();
@@ -90,6 +115,6 @@ const Core = (() => {
     ws.autoFilter = { from: { row: 3, column: 1 }, to: { row: last, column: heads.length } };
     return wb.xlsx.writeBuffer();
   }
-  return { latin, digits, num, fa, nameKey, FIELDS, LABEL, clean, check, workbook };
+  return { latin, digits, codeKey, staff, num, fa, nameKey, FIELDS, LABEL, clean, check, workbook };
 })();
 if (typeof module !== 'undefined') module.exports = Core;
